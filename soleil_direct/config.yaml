@@ -1,0 +1,16 @@
+name: Soleil direct
+version: "0.1.0"
+slug: soleil_direct
+description: Horaires de soleil direct à la maison à partir du relief local.
+url: https://github.com/Niptoc/soleil-direct-home-assistant
+arch:
+  - amd64
+  - aarch64
+startup: once
+boot: manual_only
+map:
+  - type: homeassistant_config
+    read_only: false
+options: {}
+schema:
+  altitude_sol_m: "float(-500,9000)?"
