@@ -1,0 +1,37 @@
+command_line:
+  - sensor:
+      name: Ensoleillement calcul
+      unique_id: ensoleillement_calcul_local
+      command: python3 /config/ensoleillement/calcul.py --home-assistant
+      command_timeout: 15
+      scan_interval: 60
+      value_template: "{{ 'erreur' if value_json.actif is none else ('soleil' if value_json.actif else 'ombre') }}"
+      json_attributes:
+        - azimut_deg
+        - elevation_deg
+        - horizon_deg
+        - aujourdhui
+        - demain
+        - fenetres
+        - erreur
+
+template:
+  - binary_sensor:
+      - name: Soleil direct maison
+        unique_id: soleil_direct_maison_relief
+        icon: mdi:weather-sunny
+        availability: "{{ states('sensor.ensoleillement_calcul') in ['soleil', 'ombre'] }}"
+        state: "{{ is_state('sensor.ensoleillement_calcul', 'soleil') }}"
+    sensor:
+      - name: Soleil direct aujourd'hui
+        unique_id: soleil_direct_aujourdhui_relief
+        icon: mdi:weather-sunny
+        unit_of_measurement: min
+        availability: "{{ has_value('sensor.ensoleillement_calcul') and state_attr('sensor.ensoleillement_calcul', 'aujourdhui') is mapping }}"
+        state: "{{ (state_attr('sensor.ensoleillement_calcul', 'aujourdhui') or {}).get('minutes') }}"
+      - name: Soleil direct demain
+        unique_id: soleil_direct_demain_relief
+        icon: mdi:weather-sunny
+        unit_of_measurement: min
+        availability: "{{ has_value('sensor.ensoleillement_calcul') and state_attr('sensor.ensoleillement_calcul', 'demain') is mapping }}"
+        state: "{{ (state_attr('sensor.ensoleillement_calcul', 'demain') or {}).get('minutes') }}"

@@ -1,0 +1,35 @@
+type: markdown
+title: Soleil direct
+content: |-
+  {% set source = 'sensor.ensoleillement_calcul' %}
+  {%- macro jour(valeurs) -%}
+    {%- set heures = valeurs.minutes // 60 -%}
+    {%- set minutes = valeurs.minutes % 60 -%}
+    {%- if valeurs.creneaux -%}
+      {{ heures }} h {{ '%02d' | format(minutes) }} ·
+      {% for creneau in valeurs.creneaux -%}
+        {{ creneau.debut[11:16] }}–{{ creneau.fin[11:16] if creneau.fin[:10] == creneau.debut[:10] else '24:00' }}{% if not loop.last %}, {% endif %}
+      {%- endfor -%}
+    {%- else -%}
+      Aucun créneau
+    {%- endif -%}
+  {%- endmacro -%}
+  {% set aujourdhui = state_attr(source, 'aujourdhui') %}
+  {% set demain = state_attr(source, 'demain') %}
+  {% if states(source) in ['soleil', 'ombre'] and aujourdhui is mapping and demain is mapping %}
+  **{{ '☀️ Soleil visible' if is_state(source, 'soleil') else '🌑 Soleil sous l’horizon local' }}**
+
+  **Aujourd’hui** · {{ jour(aujourdhui) }}<br>
+  **Demain** · {{ jour(demain) }}
+
+  Soleil à {{ state_attr(source, 'elevation_deg') }}° · horizon local à {{ state_attr(source, 'horizon_deg') }}° dans cette direction.
+
+  {% for fenetre in state_attr(source, 'fenetres') or [] %}
+  **{{ fenetre.nom }}** · {{ '☀️ Direct possible' if fenetre.actif else 'À l’ombre' }}<br>
+  Aujourd’hui · {{ jour(fenetre.aujourdhui) }}<br>
+  Demain · {{ jour(fenetre.demain) }}
+
+  {% endfor %}
+  {% else %}
+  Calcul indisponible. Vérifie le capteur et la présence du profil de relief.
+  {% endif %}

@@ -1,2 +1,31 @@
-# soleil-direct-home-assistant
-Horaires de soleil direct à la maison, calculés à partir du relief local pour Home Assistant.
+# Soleil direct pour Home Assistant
+
+Soleil direct estime les créneaux d’ensoleillement direct aujourd’hui et demain. Il compare chaque minute la position du Soleil aux crêtes qui entourent le domicile. Les résultats apparaissent dans des capteurs Home Assistant et dans une carte Lovelace.
+
+## Home Assistant OS
+
+[Ouvrir l’ajout du dépôt dans Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FNiptoc%2Fsoleil-direct-home-assistant)
+
+Dans **Paramètres → Applications**, ouvre le magasin d’applications et ajoute ce dépôt depuis **⋮ → Dépôts**. Installe **Soleil direct**, démarre l’application et suis [la documentation](soleil_direct/DOCS.md). L’image est construite à partir du dépôt sur les systèmes amd64 et aarch64.
+
+## Home Assistant Container
+
+Télécharge le ZIP du dépôt depuis **Code → Download ZIP**, puis extrais-le. Depuis le dossier extrait, construis l’image. Utilise comme source le dossier que ton conteneur Home Assistant monte sur `/config`.
+
+```bash
+docker build -t soleil-direct:0.1.0 ./soleil_direct
+HA_CONFIG_DIR=/chemin/vers/la/configuration/home-assistant
+docker run --rm \
+  --mount "type=bind,source=${HA_CONFIG_DIR},target=/homeassistant" \
+  soleil-direct:0.1.0
+```
+
+À l’affichage de `KIT_INSTALLE`, vérifie la configuration depuis Home Assistant, puis redémarre son conteneur. La [documentation](soleil_direct/DOCS.md) indique comment ajouter la carte et configurer des fenêtres. Pour corriger l’altitude sur Container, utilise le champ `elevation` de la configuration Home Assistant.
+
+## Données et fonctionnement
+
+Seule la préparation du profil demande un accès Internet et les données d’altitude Copernicus. Le calcul courant utilise le profil local. Les créneaux supposent un ciel dégagé. Le relief à proximité immédiate, les obstacles fins et la couverture nuageuse peuvent modifier l’ensoleillement observé.
+
+- [Copernicus DEM GLO-30 et conditions d’utilisation](https://copernicus-dem-30m.s3.amazonaws.com/readme.html)
+- [Équations de position solaire NOAA](https://gml.noaa.gov/grad/solcalc/calcdetails.html)
+- [Code sous licence MIT](LICENSE)
