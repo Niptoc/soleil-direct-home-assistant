@@ -2,13 +2,17 @@
 
 Soleil direct estime les créneaux d’ensoleillement direct aujourd’hui et demain. Il compare chaque minute la position du Soleil aux crêtes qui entourent le domicile. Les résultats apparaissent dans des capteurs Home Assistant et dans une carte Lovelace.
 
-## Home Assistant OS
+## Intégration pour Home Assistant OS et Container
+
+Soleil direct propose une intégration qui crée quatre entités dans Home Assistant et rafraîchit les prévisions chaque minute. Elle utilise le même profil de relief que l’add-on. Voir le [guide d’installation de l’intégration](docs/integration.md).
+
+## Add-on pour Home Assistant OS
 
 [Ouvrir l’ajout du dépôt dans Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FNiptoc%2Fsoleil-direct-home-assistant)
 
 Dans **Paramètres → Applications**, ouvre le magasin d’applications et ajoute ce dépôt depuis **⋮ → Dépôts**. Installe **Soleil direct**, démarre l’application et suis [la documentation](soleil_direct/DOCS.md). L’image est construite à partir du dépôt sur les systèmes amd64 et aarch64.
 
-## Home Assistant Container
+## Installation du package YAML sur Home Assistant Container
 
 Télécharge le ZIP du dépôt depuis **Code → Download ZIP**, puis extrais-le. Depuis le dossier extrait, construis l’image. Utilise comme source le dossier que ton conteneur Home Assistant monte sur `/config`.
 
