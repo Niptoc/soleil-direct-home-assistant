@@ -1,0 +1,41 @@
+# Installer l’intégration Soleil direct
+
+L’intégration fonctionne sur Home Assistant OS et Home Assistant Container à partir de Home Assistant 2026.11. Elle calcule la visibilité du soleil et ses créneaux pour aujourd’hui et demain à partir d’un profil de relief local.
+
+## 1. Préparer le profil de relief
+
+Le chemin est `ensoleillement/profil.json` dans le dossier de configuration de Home Assistant. Si tu as déjà utilisé l’add-on ou le package YAML, tu peux réutiliser ce fichier. Le fichier facultatif `ensoleillement/fenetres.json` conserve aussi son format.
+
+Pour une première installation, génère le profil sur un ordinateur avec Docker. Depuis la racine du dépôt, dans un terminal Bash, exécute les commandes ci-dessous. Remplace les coordonnées, l’altitude du sol et le fuseau par ceux de ton domicile.
+
+```bash
+mkdir -p profil-soleil-direct
+docker build -t soleil-direct-profil:0.1.0 ./soleil_direct
+docker run --rm --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$(pwd)/profil-soleil-direct,target=/output" \
+  --entrypoint /usr/bin/python3 soleil-direct-profil:0.1.0 \
+  /opt/soleil-direct/profil_relief.py \
+  --latitude 48.85 --longitude 2.35 --altitude-sol 35 --fuseau Europe/Paris \
+  --copernicus-cache /output/tiles --sortie /output/profil.json
+```
+
+Copie ensuite `profil-soleil-direct/profil.json` dans le dossier `ensoleillement` de ta configuration Home Assistant. Le dossier `tiles` sert de cache sur la machine qui génère le profil. L’intégration lit le profil local, et le calcul courant fonctionne hors ligne.
+
+## 2. Installer et configurer
+
+1. Dans **Paramètres → Marketplace**, ouvre [Soleil direct comme dépôt personnalisé](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration) si le dépôt est disponible. Pour une installation manuelle, copie le dossier `custom_components/soleil_direct` dans le dossier `custom_components` de ta configuration Home Assistant.
+2. Redémarre Home Assistant.
+3. Dans **Paramètres → Appareils et services → Ajouter une intégration**, sélectionne **Soleil direct** et valide. Le formulaire vérifie le profil et le fichier facultatif des fenêtres.
+
+## 3. Afficher les résultats
+
+| Entité | Résultat |
+| --- | --- |
+| Soleil direct | Indique si le soleil est actuellement au-dessus de l’horizon du relief. |
+| Soleil direct - Prévisions | État Soleil ou Ombre, créneaux aujourd’hui et demain, position du soleil, horizon local et prévisions par fenêtre. |
+| Soleil direct aujourd’hui | Durée totale estimée aujourd’hui. |
+| Soleil direct demain | Durée totale estimée demain. |
+
+Pour ajouter la [carte Lovelace](../soleil_direct/carte-lovelace.yaml), colle son YAML dans une carte **Manuelle** et remplace `sensor.ensoleillement_calcul` par l’identifiant de l’entité **Soleil direct - Prévisions**.
+
+Si tu migres depuis l’add-on ou le package YAML, teste d’abord les nouvelles entités et mets à jour les références dans les tableaux de bord et les automatisations. Tu peux ensuite retirer l’ancien package YAML et redémarrer Home Assistant. Le profil et le fichier de fenêtres demeurent dans le dossier `ensoleillement`.

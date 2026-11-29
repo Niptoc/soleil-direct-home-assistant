@@ -1,0 +1,12 @@
+{
+  "domain": "soleil_direct",
+  "name": "Soleil direct",
+  "codeowners": ["@Niptoc"],
+  "config_flow": true,
+  "documentation": "https://github.com/Niptoc/soleil-direct-home-assistant",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Niptoc/soleil-direct-home-assistant/issues",
+  "single_config_entry": true,
+  "version": "0.2.0"
+}

@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Soleil direct",
+        "description": "Placez votre profil de relief dans ensoleillement/profil.json, dans le dossier de configuration de Home Assistant, puis validez."
+      }
+    },
+    "error": {
+      "profile_missing": "Le profil de relief est introuvable. Consultez la documentation du dépôt pour le générer.",
+      "invalid_profile": "Le profil, le fuseau horaire ou le fichier facultatif des fenêtres est invalide. Consultez la documentation et les journaux de Home Assistant."
+    },
+    "abort": {
+      "single_instance_allowed": "Soleil direct est déjà configuré."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "direct_sun": {
+        "name": "Soleil direct"
+      }
+    },
+    "sensor": {
+      "forecast": {
+        "name": "Soleil direct - Prévisions",
+        "state": {
+          "soleil": "Soleil",
+          "ombre": "Ombre"
+        }
+      },
+      "today": {
+        "name": "Soleil direct aujourd’hui"
+      },
+      "tomorrow": {
+        "name": "Soleil direct demain"
+      }
+    }
+  }
+}

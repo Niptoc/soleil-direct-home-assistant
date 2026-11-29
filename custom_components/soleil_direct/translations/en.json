@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Soleil direct",
+        "description": "Place your terrain profile in ensoleillement/profil.json in the Home Assistant configuration directory, then submit this form."
+      }
+    },
+    "error": {
+      "profile_missing": "The terrain profile is missing. See the repository documentation to generate it.",
+      "invalid_profile": "The profile, time zone, or optional windows file is invalid. Check the documentation and Home Assistant logs."
+    },
+    "abort": {
+      "single_instance_allowed": "Soleil direct is already configured."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "direct_sun": {
+        "name": "Direct sunlight"
+      }
+    },
+    "sensor": {
+      "forecast": {
+        "name": "Soleil direct forecast",
+        "state": {
+          "soleil": "Sun",
+          "ombre": "Shade"
+        }
+      },
+      "today": {
+        "name": "Direct sunlight today"
+      },
+      "tomorrow": {
+        "name": "Direct sunlight tomorrow"
+      }
+    }
+  }
+}
