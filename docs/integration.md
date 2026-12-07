@@ -38,4 +38,17 @@ Copie ensuite `profil-soleil-direct/profil.json` dans le dossier `ensoleillement
 
 Pour ajouter la [carte Lovelace](../soleil_direct/carte-lovelace.yaml), colle son YAML dans une carte **Manuelle** et remplace `sensor.ensoleillement_calcul` par l’identifiant de l’entité **Soleil direct - Prévisions**.
 
-Si tu migres depuis l’add-on ou le package YAML, teste d’abord les nouvelles entités et mets à jour les références dans les tableaux de bord et les automatisations. Tu peux ensuite retirer l’ancien package YAML et redémarrer Home Assistant. Le profil et le fichier de fenêtres demeurent dans le dossier `ensoleillement`.
+## 4. Migrer depuis l’add-on ou le package YAML
+
+Le package YAML crée déjà `sensor.soleil_direct_aujourd_hui` et `sensor.soleil_direct_demain`. Si l’intégration est ajoutée pendant que le package est chargé, ses capteurs de durée reçoivent `sensor.soleil_direct_aujourd_hui_2` et `sensor.soleil_direct_demain_2`, et gardent ces identifiants après le retrait du package.
+
+Pour conserver les identifiants sans suffixe :
+
+1. Relève les références à `sensor.ensoleillement_calcul`, `binary_sensor.soleil_direct_maison` et aux deux capteurs de durée dans les tableaux de bord et les automatisations.
+2. Retire le package YAML `ensoleillement.yaml` et redémarre Home Assistant. Le profil et le fichier de fenêtres demeurent dans le dossier `ensoleillement`.
+3. Dans **Paramètres → Appareils et services → Entités**, supprime les anciennes entités restées marquées comme indisponibles.
+4. Ajoute l’intégration, puis remplace `sensor.ensoleillement_calcul` par `sensor.soleil_direct_previsions` et `binary_sensor.soleil_direct_maison` par `binary_sensor.soleil_direct`.
+
+Si l’intégration est déjà installée avec des identifiants suffixés, retire le package, supprime les anciennes entités, puis renomme l’identifiant des nouvelles depuis leurs paramètres d’entité.
+
+L’azimut, l’élévation et l’horizon du capteur **Soleil direct - Prévisions** changent chaque minute. Ils restent visibles dans son état actuel, mais l’historique ne les enregistre pas.

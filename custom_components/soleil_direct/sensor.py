@@ -65,6 +65,9 @@ class SoleilDirectSensor(CoordinatorEntity[SoleilDirectCoordinator], SensorEntit
 
     _attr_has_entity_name = True
     _attr_icon = "mdi:weather-sunny"
+    # The sun position changes every minute: recording it would store a new
+    # attribute row, with every time slot, each minute.
+    _unrecorded_attributes = frozenset({"azimut_deg", "elevation_deg", "horizon_deg"})
     entity_description: SoleilDirectSensorDescription
 
     def __init__(
