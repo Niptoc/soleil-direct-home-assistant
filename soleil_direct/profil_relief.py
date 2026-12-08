@@ -100,13 +100,24 @@ def projeter(fichiers, latitude, longitude, rayon, pas):
         return lire_grille(grille, largeur), largeur
 
 
-def calculer_horizon(grille, largeur, pas, rayon, distance_min, altitude):
+def calculer_horizon(grille, largeur, pas, rayon, distance_min, altitude, est_m=0.0, nord_m=0.0):
+    # est_m et nord_m décalent l’observateur par rapport au centre de la grille,
+    # pour une fenêtre placée ailleurs qu’au point de référence. La zone exclue
+    # reste centrée sur ce point : elle contient la maison elle-même.
     centre = largeur // 2
+    decalage = math.hypot(est_m, nord_m)
+    portee = rayon - decalage
     premier = max(pas / 2, distance_min)
-    distances = [premier + n * pas / 2 for n in range(int((rayon - premier) / (pas / 2)) + 1)]
-    if distances[-1] < rayon:
-        distances.append(rayon)
+    if decalage:
+        premier = max(pas / 2, distance_min - decalage)
+    if portee <= premier:
+        raise ValueError("Fenêtre trop éloignée du centre de la grille de relief.")
+    distances = [premier + n * pas / 2 for n in range(int((portee - premier) / (pas / 2)) + 1)]
+    if distances[-1] < portee:
+        distances.append(portee)
     courbures = [d**2 / (2 * RAYON_TERRE) for d in distances]
+    exclusion = distance_min**2
+    ligne_0, colonne_0 = centre - nord_m / pas, centre + est_m / pas
     angles = []
     lacunes = []
     for index in range(NB_AZIMUTS):
@@ -115,8 +126,10 @@ def calculer_horizon(grille, largeur, pas, rayon, distance_min, altitude):
         nord, est = math.cos(theta) / pas, math.sin(theta) / pas
         pente = -math.inf
         for d, courbure in zip(distances, courbures):
-            ligne = round(centre - nord * d)
-            colonne = round(centre + est * d)
+            if decalage and (est_m + est * pas * d)**2 + (nord_m + nord * pas * d)**2 < exclusion:
+                continue
+            ligne = round(ligne_0 - nord * d)
+            colonne = round(colonne_0 + est * d)
             z = grille[ligne * largeur + colonne]
             if z == NODATA or not math.isfinite(z):
                 lacunes.append(azimut)

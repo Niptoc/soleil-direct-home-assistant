@@ -1,0 +1,13 @@
+configuration:
+  altitude_sol_m:
+    name: Altitude du sol (m)
+    description: À renseigner si l’altitude du domicile configurée dans Home Assistant est imprécise.
+  azimut_axe_y_deg:
+    name: Orientation du plan (°)
+    description: Direction vers laquelle pointe l’axe Y du plan des fenêtres. 0 pour le nord, ou l’orientation d’une façade pour mesurer le long des murs.
+  fenetres:
+    name: Fenêtres
+    description: "Une entrée par fenêtre : nom, azimut_deg, et facultativement x_m, y_m, hauteur_m, demi_angle_deg, elevation_min_deg, elevation_max_deg."
+  obstacles:
+    name: Obstacles proches
+    description: "Rectangles posés au sol : nom, deux coins opposés (x1_m, y1_m, x2_m, y2_m) et hauteur_m."

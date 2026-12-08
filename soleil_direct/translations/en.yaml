@@ -1,0 +1,13 @@
+configuration:
+  altitude_sol_m:
+    name: Ground elevation (m)
+    description: Set it when the home elevation configured in Home Assistant is inaccurate.
+  azimut_axe_y_deg:
+    name: Plan orientation (°)
+    description: Direction the Y axis of the window plan points to. 0 for north, or the bearing of a facade to measure along the walls.
+  fenetres:
+    name: Windows
+    description: "One entry per window: nom, azimut_deg, and optionally x_m, y_m, hauteur_m, demi_angle_deg, elevation_min_deg, elevation_max_deg."
+  obstacles:
+    name: Nearby obstacles
+    description: "Rectangles standing on the ground: nom, two opposite corners (x1_m, y1_m, x2_m, y2_m) and hauteur_m."

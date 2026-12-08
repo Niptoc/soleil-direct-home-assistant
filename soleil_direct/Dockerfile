@@ -6,5 +6,5 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/soleil-direct
-COPY installer.py calcul.py profil_relief.py ensoleillement.yaml ./
+COPY installer.py calcul.py profil_relief.py fenetres_relief.py ensoleillement.yaml ./
 ENTRYPOINT ["/usr/bin/python3", "-u", "/opt/soleil-direct/installer.py"]

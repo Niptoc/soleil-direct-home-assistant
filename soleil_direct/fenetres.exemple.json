@@ -1,8 +1,18 @@
 [
   {
     "nom": "Baie du salon",
-    "azimut_deg": 210,
-    "demi_angle_deg": 90,
-    "elevation_max_deg": 75
+    "azimut_deg": 180,
+    "elevation_min_deg": 12,
+    "elevation_max_deg": 56
+  },
+  {
+    "nom": "Chambre",
+    "azimut_deg": 110,
+    "elevation_max_deg": 51
+  },
+  {
+    "nom": "Bureau",
+    "azimut_deg": 265,
+    "demi_angle_deg": 69
   }
 ]
