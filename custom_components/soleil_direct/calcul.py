@@ -72,7 +72,11 @@ def statuts(instant, profil, fenetres):
     expositions = [soleil_direct]
     for fenetre in fenetres:
         ecart = (azimut - fenetre["azimut_deg"] + 180) % 360 - 180
-        expositions.append(soleil_direct and abs(ecart) < fenetre["demi_angle_deg"]
+        # Une fenêtre placée par l’application a son propre horizon : relief vu
+        # depuis sa position et sa hauteur, et obstacles proches déclarés.
+        horizon_fenetre = fenetre.get("horizon_deg")
+        visible = elevation > angle_horizon(azimut, horizon_fenetre) if horizon_fenetre else soleil_direct
+        expositions.append(visible and abs(ecart) < fenetre["demi_angle_deg"]
                            and fenetre["elevation_min_deg"] < elevation < fenetre["elevation_max_deg"])
     return expositions, azimut, elevation, horizon
 
@@ -132,15 +136,19 @@ def nombre(valeur, minimum, maximum, nom):
     return valeur
 
 
+def angles_horizon(angles, nom):
+    if not isinstance(angles, list) or len(angles) < 36:
+        raise ValueError(f"{nom} doit contenir au moins 36 angles, répartis uniformément à partir du nord.")
+    for angle in angles:
+        nombre(angle, -90, 90, "Angle d’horizon")
+    return angles
+
+
 def charger_profil(chemin):
     profil = json.loads(chemin.read_text(encoding="utf-8"))
     nombre(profil["latitude"], -89.9, 89.9, "Latitude")
     nombre(profil["longitude"], -180, 180, "Longitude")
-    angles = profil["angles_deg"]
-    if not isinstance(angles, list) or len(angles) < 36:
-        raise ValueError("Le profil doit contenir au moins 36 angles, répartis uniformément à partir du nord.")
-    for angle in angles:
-        nombre(angle, -90, 90, "Angle d’horizon")
+    angles_horizon(profil["angles_deg"], "Le profil")
     return profil
 
 
@@ -166,6 +174,8 @@ def charger_fenetres(chemin):
             "elevation_min_deg": elevation_min,
             "elevation_max_deg": elevation_max,
         })
+        if "horizon_deg" in fenetre:
+            fenetres[-1]["horizon_deg"] = angles_horizon(fenetre["horizon_deg"], f"L’horizon de {nom}")
     return fenetres
 
 
