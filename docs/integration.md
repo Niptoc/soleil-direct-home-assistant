@@ -4,7 +4,7 @@ L’intégration fonctionne sur Home Assistant OS et Home Assistant Container à
 
 ## 1. Préparer le profil de relief
 
-Le chemin est `ensoleillement/profil.json` dans le dossier de configuration de Home Assistant. Si tu as déjà utilisé l’add-on ou le package YAML, tu peux réutiliser ce fichier. Le fichier facultatif `ensoleillement/fenetres.json` conserve aussi son format.
+Le chemin est `ensoleillement/profil.json` dans le dossier de configuration de Home Assistant. Si tu as déjà utilisé l’add-on ou le package YAML, tu peux réutiliser ce fichier. Le fichier facultatif `ensoleillement/fenetres.json` conserve aussi son format. Pour le créer, suis la section [Configurer les fenêtres](../soleil_direct/DOCS.md#configurer-les-fenêtres), qui détaille un exemple à trois fenêtres.
 
 Pour une première installation, génère le profil sur un ordinateur avec Docker. Depuis la racine du dépôt, dans un terminal Bash, exécute les commandes ci-dessous. Remplace les coordonnées, l’altitude du sol et le fuseau par ceux de ton domicile.
 

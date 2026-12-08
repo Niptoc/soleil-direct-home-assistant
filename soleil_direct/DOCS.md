@@ -19,9 +19,84 @@ Le programme installe `calcul.py` et `profil.json` dans le dossier `ensoleilleme
 
 Le calcul tourne chaque minute dans Home Assistant. Les horaires correspondent à un ciel dégagé et à l’emplacement du domicile. Le profil automatique utilise les données Copernicus GLO-30, un rayon de 40 km et une grille de 30 m. Le point d’observation est situé à 2 m au-dessus du sol. Les 60 premiers mètres sont écartés pour limiter l’influence immédiate du toit et du voisinage. Une modélisation plus fine est nécessaire pour un arbre proche, un mur ou l’intérieur d’une pièce.
 
-## Affiner par fenêtre
+## Configurer les fenêtres
 
-Copie [fenetres.exemple.json](https://raw.githubusercontent.com/Niptoc/soleil-direct-home-assistant/main/soleil_direct/fenetres.exemple.json) dans le dossier de configuration Home Assistant sous `ensoleillement/fenetres.json`. Donne à chaque fenêtre un nom unique et indique le sens vers lequel elle regarde depuis l’intérieur. Le nord vaut 0°, l’est 90°, le sud 180° et l’ouest 270°. Le demi-angle définit l’ouverture horizontale. L’élévation maximale permet d’approximer l’effet d’un débord au-dessus de la vitre. Les résultats apparaissent à la prochaine mise à jour.
+Les fenêtres sont facultatives. Sans fichier, Soleil direct indique seulement si le soleil passe au-dessus du relief. Avec un fichier, il ajoute pour chaque fenêtre l’état actuel et les créneaux d’aujourd’hui et de demain.
+
+L’application ne propose pas d’option pour les fenêtres : elles se décrivent dans le fichier `ensoleillement/fenetres.json`, à côté de `profil.json`, dans le dossier de configuration de Home Assistant. Pour le créer, utilise par exemple l’application **File editor** ou **Studio Code Server**, ou un partage Samba. Il n’est pas nécessaire de relancer l’application ni Home Assistant : le fichier est relu à la mise à jour suivante, dans la minute.
+
+### Les quatre réglages
+
+| Clé | Obligatoire | Valeurs | Rôle |
+| --- | --- | --- | --- |
+| `nom` | oui | texte unique | Nom affiché dans la carte et dans l’attribut `fenetres`. |
+| `azimut_deg` | oui | 0 à 360 | Direction vers laquelle la fenêtre regarde, depuis l’intérieur. Nord 0°, est 90°, sud 180°, ouest 270°. |
+| `demi_angle_deg` | non, 90 par défaut | 0,1 à 90 | Écart horizontal maximal entre le soleil et cette direction. 90 correspond à une vitre au nu du mur. Une embrasure profonde réduit cet angle. |
+| `elevation_max_deg` | non, 90 par défaut | −90 à 90 | Hauteur du soleil au-dessus de laquelle un balcon, un avant-toit ou un débord masque la vitre. 90 signifie aucun débord. |
+
+Une fenêtre est déclarée au soleil quand les trois conditions sont réunies : le soleil est au-dessus du relief, il se trouve dans l’angle horizontal de la fenêtre et il est plus bas que l’élévation maximale.
+
+### Mesurer une fenêtre
+
+- **Orientation** : place-toi face à la vitre, dos à la pièce, et relève la direction avec la boussole d’un téléphone posée à plat contre le mur. Tu peux aussi mesurer sur une vue aérienne l’angle de la perpendiculaire à la façade. En France, l’écart entre nord magnétique et nord géographique ne dépasse pas quelques degrés et peut être ignoré.
+- **Élévation maximale** : mesure la profondeur `P` du débord, depuis la vitre jusqu’à son bord, et la hauteur `H` entre le dessous du débord et le bas de la vitre. L’élévation maximale vaut `arctan(H ÷ P)`. Sur un tableur : `=DEGRES(ATAN(H/P))`.
+- **Demi-angle** : pour une vitre en retrait dans une embrasure de profondeur `E` et de largeur `L`, le demi-angle vaut `arctan(L ÷ E)`. Pour une vitre au nu du mur, garde 90.
+
+### Exemple : trois fenêtres à des étages et orientations différentes
+
+| Fenêtre | Étage et orientation | Mesures | Réglages |
+| --- | --- | --- | --- |
+| Baie du salon | Rez-de-chaussée, plein sud | Balcon de l’étage profond de 1,50 m, dont le dessous est 2,20 m au-dessus du bas de la baie | `azimut_deg` 180, `elevation_max_deg` arctan(2,20 ÷ 1,50) ≈ 56 |
+| Chambre | 1er étage, est-sud-est | Avant-toit de 0,80 m, 1,00 m au-dessus de l’appui | `azimut_deg` 110, `elevation_max_deg` arctan(1,00 ÷ 0,80) ≈ 51 |
+| Bureau | Combles, ouest, lucarne sans débord | Embrasure de 0,30 m pour une vitre de 0,80 m de large | `azimut_deg` 265, `demi_angle_deg` arctan(0,80 ÷ 0,30) ≈ 69 |
+
+Le fichier `ensoleillement/fenetres.json` correspondant :
+
+```json
+[
+  {
+    "nom": "Baie du salon",
+    "azimut_deg": 180,
+    "elevation_max_deg": 56
+  },
+  {
+    "nom": "Chambre",
+    "azimut_deg": 110,
+    "elevation_max_deg": 51
+  },
+  {
+    "nom": "Bureau",
+    "azimut_deg": 265,
+    "demi_angle_deg": 69
+  }
+]
+```
+
+Le même contenu est disponible dans [fenetres.exemple.json](https://raw.githubusercontent.com/Niptoc/soleil-direct-home-assistant/main/soleil_direct/fenetres.exemple.json).
+
+Ce que l’on obtient, simulé pour Paris avec un horizon dégagé de 2° :
+
+| Fenêtre | 21 juin | 21 décembre |
+| --- | --- | --- |
+| Baie du salon | 09:22–11:58, 15:48–18:24 | 09:01–16:37 |
+| Chambre | 06:07–11:22 | 09:01–14:13 |
+| Bureau | 14:23–21:39 | 13:56–16:37 |
+
+- En été, le balcon prive la baie du salon du soleil haut du milieu de journée, entre midi et 16 h environ. En hiver, le soleil reste bas et la baie le reçoit toute la journée.
+- La chambre profite du matin. En été, l’avant-toit la masque en fin de matinée, quand le soleil dépasse 51°.
+- Le bureau ne reçoit que l’après-midi, lorsque le soleil est à moins de 69° de l’axe de la lucarne.
+
+Chez toi, les horaires dépendent de la position du domicile et du relief réel.
+
+### Ce que la hauteur change, et ce qu’elle ne change pas
+
+La hauteur d’une fenêtre intervient par ses débords : c’est ce que traduit `elevation_max_deg`. Elle ne modifie pas l’horizon du relief : le profil est calculé à 2 m au-dessus du sol, sur des crêtes situées à plus de 60 m, et quelques mètres d’étage n’y changent presque rien.
+
+Le modèle ne connaît pas les obstacles proches. Une fenêtre de rez-de-chaussée masquée le matin par une maison voisine, un mur ou une haie sera déclarée au soleil tant que le relief lointain le permet. Le calcul de l’élévation maximale est exact quand le soleil fait face à la fenêtre. Quand il arrive de biais, un débord ombre un peu plus que prévu : l’estimation est alors légèrement optimiste.
+
+### Vérifier le fichier
+
+Le fichier doit être un JSON valide : guillemets droits, pas de commentaire, pas de virgule après le dernier élément, point décimal (`56.5` et non `56,5`). En cas d’erreur, le capteur `sensor.ensoleillement_calcul` passe à l’état `erreur` et son attribut `erreur` décrit le problème. La carte affiche alors « Calcul indisponible ». Avec l’intégration, les entités deviennent indisponibles et le message figure dans le journal de Home Assistant. Une fois le fichier valide, chaque fenêtre apparaît dans l’attribut `fenetres` et dans la carte.
 
 ## Dépannage
 
