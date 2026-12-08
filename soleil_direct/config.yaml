@@ -1,5 +1,5 @@
 name: Soleil direct
-version: "0.1.0"
+version: "0.1.1"
 slug: soleil_direct
 description: Horaires de soleil direct à la maison à partir du relief local.
 url: https://github.com/Niptoc/soleil-direct-home-assistant

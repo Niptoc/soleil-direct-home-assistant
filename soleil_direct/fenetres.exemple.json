@@ -2,6 +2,7 @@
   {
     "nom": "Baie du salon",
     "azimut_deg": 180,
+    "elevation_min_deg": 12,
     "elevation_max_deg": 56
   },
   {

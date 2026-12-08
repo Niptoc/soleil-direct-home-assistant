@@ -73,7 +73,7 @@ def statuts(instant, profil, fenetres):
     for fenetre in fenetres:
         ecart = (azimut - fenetre["azimut_deg"] + 180) % 360 - 180
         expositions.append(soleil_direct and abs(ecart) < fenetre["demi_angle_deg"]
-                           and elevation < fenetre["elevation_max_deg"])
+                           and fenetre["elevation_min_deg"] < elevation < fenetre["elevation_max_deg"])
     return expositions, azimut, elevation, horizon
 
 
@@ -155,11 +155,16 @@ def charger_fenetres(chemin):
         nom = fenetre["nom"]
         if not isinstance(nom, str) or not nom.strip() or any(f["nom"] == nom for f in fenetres):
             raise ValueError("Chaque fenêtre doit avoir un nom unique et non vide.")
+        elevation_min = nombre(fenetre.get("elevation_min_deg", -90), -90, 90, "Élévation minimale")
+        elevation_max = nombre(fenetre.get("elevation_max_deg", 90), -90, 90, "Élévation maximale")
+        if elevation_min >= elevation_max:
+            raise ValueError(f"{nom} : l’élévation minimale doit être inférieure à l’élévation maximale.")
         fenetres.append({
             "nom": nom,
             "azimut_deg": nombre(fenetre["azimut_deg"], 0, 360, "Azimut de la fenêtre"),
             "demi_angle_deg": nombre(fenetre.get("demi_angle_deg", 90), 0.1, 90, "Demi-angle horizontal"),
-            "elevation_max_deg": nombre(fenetre.get("elevation_max_deg", 90), -90, 90, "Élévation maximale"),
+            "elevation_min_deg": elevation_min,
+            "elevation_max_deg": elevation_max,
         })
     return fenetres
 

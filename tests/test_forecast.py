@@ -36,6 +36,7 @@ class ForecastTest(unittest.TestCase):
             "nom": "Salon",
             "azimut_deg": 180,
             "demi_angle_deg": 64,
+            "elevation_min_deg": 10,
             "elevation_max_deg": 60,
         }]
         for instant in (
@@ -120,3 +121,30 @@ class ForecastTest(unittest.TestCase):
             (path / "profil.json").write_text("{}", encoding="utf-8")
             with self.assertRaises(KeyError):
                 reader.lire(instant, "UTC")
+
+    def test_minimum_elevation_hides_low_sun(self):
+        profile = {"latitude": 48.85, "longitude": 2.35, "angles_deg": [2] * 360}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "fenetres.json"
+            path.write_text(json.dumps([
+                {"nom": "Libre", "azimut_deg": 180},
+                {"nom": "Voisin", "azimut_deg": 180, "elevation_min_deg": 20},
+            ]), encoding="utf-8")
+            windows = integration.charger_fenetres(path)
+            self.assertEqual(windows[0]["elevation_min_deg"], -90)
+
+            instant = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+            free, blocked = integration.previsions(instant, timezone.utc, profile, windows)["fenetres"]
+            # Au solstice d’hiver à Paris, le soleil culmine vers 18° :
+            # un obstacle à 20° le masque toute la journée.
+            self.assertGreater(free["aujourdhui"]["minutes"], 0)
+            self.assertEqual(blocked["aujourdhui"]["minutes"], 0)
+
+            for bad in ({"elevation_min_deg": 40, "elevation_max_deg": 40},
+                        {"elevation_min_deg": 95}):
+                with self.subTest(bad=bad):
+                    path.write_text(json.dumps([{"nom": "A", "azimut_deg": 0, **bad}]), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        integration.charger_fenetres(path)
+                    with self.assertRaises(ValueError):
+                        legacy.charger_fenetres(path)
