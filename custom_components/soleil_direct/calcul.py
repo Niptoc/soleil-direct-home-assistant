@@ -3,6 +3,7 @@
 import json
 import math
 from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 
 MINUTE = timedelta(minutes=1)
@@ -98,10 +99,19 @@ def creneaux_jour(jour, zone, profil, fenetres):
     } for creneaux in resultats]
 
 
-def previsions(instant, zone, profil, fenetres):
+def previsions(instant, zone, profil, fenetres, cache=None):
+    # Le cache facultatif conserve les créneaux par jour local. Il doit être
+    # vidé quand le profil, les fenêtres ou le fuseau changent.
     jour = instant.astimezone(zone).date()
-    aujourd_hui = creneaux_jour(jour, zone, profil, fenetres)
-    demain = creneaux_jour(jour + timedelta(days=1), zone, profil, fenetres)
+    if cache is None:
+        cache = {}
+    for ancien in [cle for cle in cache if cle < jour]:
+        del cache[ancien]
+    for cle in (jour, jour + timedelta(days=1)):
+        if cle not in cache:
+            cache[cle] = creneaux_jour(cle, zone, profil, fenetres)
+    aujourd_hui = cache[jour]
+    demain = cache[jour + timedelta(days=1)]
     actifs, azimut, elevation, horizon = statuts(instant, profil, fenetres)
     return {
         "actif": actifs[0],
@@ -152,3 +162,37 @@ def charger_fenetres(chemin):
             "elevation_max_deg": nombre(fenetre.get("elevation_max_deg", 90), -90, 90, "Élévation maximale"),
         })
     return fenetres
+
+
+def signature_fichier(chemin):
+    try:
+        etat = chemin.stat()
+    except FileNotFoundError:
+        return None
+    return etat.st_mtime_ns, etat.st_size
+
+
+class LecteurPrevisions:
+    """Relit les fichiers seulement s’ils changent et garde les créneaux du jour."""
+
+    def __init__(self, dossier):
+        self.dossier = dossier
+        self._signature = None
+        self._donnees = None
+        self._cache = {}
+
+    def lire(self, instant, fuseau_defaut):
+        chemin_profil = self.dossier / "profil.json"
+        chemin_fenetres = self.dossier / "fenetres.json"
+        signature = (signature_fichier(chemin_profil), signature_fichier(chemin_fenetres), fuseau_defaut)
+        if signature != self._signature or self._donnees is None:
+            # Une erreur de lecture laisse l’ancien état intact : le prochain
+            # passage réessaiera.
+            profil = charger_profil(chemin_profil)
+            fenetres = charger_fenetres(chemin_fenetres)
+            zone = ZoneInfo(profil.get("fuseau", fuseau_defaut))
+            self._donnees = profil, fenetres, zone
+            self._signature = signature
+            self._cache = {}
+        profil, fenetres, zone = self._donnees
+        return previsions(instant, zone, profil, fenetres, self._cache)

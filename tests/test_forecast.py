@@ -1,6 +1,6 @@
 """Check that the integration retains the forecasts of the existing add-on."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
@@ -82,3 +82,41 @@ class ForecastTest(unittest.TestCase):
             profile_path.write_text(json.dumps(profile), encoding="utf-8")
             with self.assertRaises(ValueError):
                 integration.charger_profil(profile_path)
+
+    def test_cache_returns_same_forecast_and_drops_past_days(self):
+        profile = {"latitude": 48.85, "longitude": 2.35, "angles_deg": [3] * 360}
+        cache = {}
+        instant = datetime(2026, 6, 21, 13, tzinfo=timezone.utc)
+        for minutes in (0, 1, 24 * 60):
+            moment = instant + timedelta(minutes=minutes)
+            with self.subTest(moment=moment):
+                self.assertEqual(
+                    integration.previsions(moment, timezone.utc, profile, [], cache),
+                    integration.previsions(moment, timezone.utc, profile, []),
+                )
+        self.assertEqual(
+            sorted(cache), [instant.date() + timedelta(days=1), instant.date() + timedelta(days=2)]
+        )
+
+    def test_reader_reloads_only_changed_files(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            profile = {"latitude": 48.85, "longitude": 2.35, "angles_deg": [3] * 360}
+            (path / "profil.json").write_text(json.dumps(profile), encoding="utf-8")
+            reader = integration.LecteurPrevisions(path)
+            instant = datetime(2026, 6, 21, 13, tzinfo=timezone.utc)
+            first = reader.lire(instant, "UTC")
+            self.assertEqual(first["fenetres"], [])
+            cached = reader._cache[instant.date()]
+            reader.lire(instant + timedelta(minutes=1), "UTC")
+            self.assertIs(reader._cache[instant.date()], cached)
+
+            windows = [{"nom": "Salon", "azimut_deg": 180}]
+            (path / "fenetres.json").write_text(json.dumps(windows), encoding="utf-8")
+            second = reader.lire(instant, "UTC")
+            self.assertEqual([w["nom"] for w in second["fenetres"]], ["Salon"])
+            self.assertIsNot(reader._cache[instant.date()], cached)
+
+            (path / "profil.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(KeyError):
+                reader.lire(instant, "UTC")
