@@ -216,7 +216,7 @@ Le profil n’est jamais recalculé automatiquement. Après un déménagement, o
 
 ## Sans l’application
 
-Sur Home Assistant Container, le [README du dépôt](https://github.com/Niptoc/soleil-direct-home-assistant#installation-du-package-yaml-sur-home-assistant-container) explique comment lancer l’image de l’application avec Docker. Les mêmes réglages se donnent alors dans un fichier `options.json`.
+Sur Home Assistant Container, le [README du dépôt](https://github.com/Niptoc/soleil-direct-home-assistant/blob/main/README.fr.md#installation-du-package-yaml-sur-home-assistant-container) explique comment lancer l’image de l’application avec Docker. Les mêmes réglages se donnent alors dans un fichier `options.json`.
 
 Tu peux aussi écrire `ensoleillement/fenetres.json` à la main, avec les clés `nom`, `azimut_deg`, `demi_angle_deg`, `elevation_min_deg` et `elevation_max_deg`. [fenetres.exemple.json](https://raw.githubusercontent.com/Niptoc/soleil-direct-home-assistant/main/soleil_direct/fenetres.exemple.json) en donne un exemple. Les positions, les hauteurs et les obstacles ne sont alors pas pris en compte : toutes les fenêtres partagent l’horizon du domicile. Si des fenêtres sont ensuite déclarées dans l’application, elle remplace ce fichier et en garde une copie nommée `fenetres.json.avant-application-…`.
 

@@ -1,12 +1,14 @@
-# Installer l’intégration Soleil direct
+# Install the Soleil direct integration
 
-L’intégration fonctionne sur Home Assistant OS et Home Assistant Container à partir de Home Assistant 2026.11. Elle calcule la visibilité du soleil et ses créneaux pour aujourd’hui et demain à partir d’un profil de relief local.
+**English** · [Français](integration.fr.md)
 
-## 1. Préparer le profil de relief
+The integration works on Home Assistant OS and Home Assistant Container, from Home Assistant 2026.11. It calculates whether the sun is visible and its time slots for today and tomorrow, from a local terrain profile.
 
-Le chemin est `ensoleillement/profil.json` dans le dossier de configuration de Home Assistant. Si tu as déjà utilisé l’add-on ou le package YAML, tu peux réutiliser ce fichier. Le fichier facultatif `ensoleillement/fenetres.json` conserve aussi son format. Pour le créer, suis la section [Configuration](../soleil_direct/DOCS.md#configuration) de la documentation de l’application. Si l’application ou son image Docker a calculé un horizon propre à chaque fenêtre, avec sa position, sa hauteur et les obstacles proches, l’intégration l’utilise aussi.
+## 1. Prepare the terrain profile
 
-Pour une première installation, génère le profil sur un ordinateur avec Docker. Depuis la racine du dépôt, dans un terminal Bash, exécute les commandes ci-dessous. Remplace les coordonnées, l’altitude du sol et le fuseau par ceux de ton domicile.
+The file is `ensoleillement/profil.json` in the Home Assistant configuration folder. If you have already used the add-on or the YAML package, you can reuse this file. The optional `ensoleillement/fenetres.json` file also keeps its format. To create it, see the [Configuration](../soleil_direct/DOCS.md#configuration) section of the app documentation (in French). If the app or its Docker image has calculated a horizon for each window, with its position, its height and nearby obstacles, the integration uses it too.
+
+For a first installation, generate the profile on a computer with Docker. From the root of the repository, in a Bash terminal, run the commands below. Replace the coordinates, the ground elevation and the time zone with those of your home.
 
 ```bash
 mkdir -p profil-soleil-direct
@@ -19,36 +21,38 @@ docker run --rm --user "$(id -u):$(id -g)" \
   --copernicus-cache /output/tiles --sortie /output/profil.json
 ```
 
-Copie ensuite `profil-soleil-direct/profil.json` dans le dossier `ensoleillement` de ta configuration Home Assistant. Le dossier `tiles` sert de cache sur la machine qui génère le profil. L’intégration lit le profil local, et le calcul courant fonctionne hors ligne.
+Then copy `profil-soleil-direct/profil.json` to the `ensoleillement` folder of your Home Assistant configuration. The `tiles` folder is a cache on the computer that generates the profile. The integration reads the local profile, and the regular calculation works offline.
 
-## 2. Installer et configurer
+## 2. Install and set up
 
-1. Dans **Paramètres → Marketplace**, ouvre [Soleil direct comme dépôt personnalisé](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration) si le dépôt est disponible. Pour une installation manuelle, copie le dossier `custom_components/soleil_direct` dans le dossier `custom_components` de ta configuration Home Assistant.
-2. Redémarre Home Assistant.
-3. Dans **Paramètres → Appareils et services → Ajouter une intégration**, sélectionne **Soleil direct** et valide. Le formulaire vérifie le profil et le fichier facultatif des fenêtres.
+1. In **Settings → Marketplace**, open [Soleil direct as a custom repository](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration) if the repository is available. To install it manually, copy the `custom_components/soleil_direct` folder to the `custom_components` folder of your Home Assistant configuration.
+2. Restart Home Assistant.
+3. In **Settings → Devices & services → Add integration**, select **Soleil direct** and submit. The form checks the profile and the optional windows file.
 
-## 3. Afficher les résultats
+## 3. Show the results
 
-| Entité | Résultat |
+Entity names follow the language of Home Assistant.
+
+| Entity | Result |
 | --- | --- |
-| Soleil direct | Indique si le soleil est actuellement au-dessus de l’horizon du relief. |
-| Soleil direct - Prévisions | État Soleil ou Ombre, créneaux aujourd’hui et demain, position du soleil, horizon local et prévisions par fenêtre. |
-| Soleil direct aujourd’hui | Durée totale estimée aujourd’hui. |
-| Soleil direct demain | Durée totale estimée demain. |
+| Direct sunlight | Whether the sun is currently above the terrain horizon. |
+| Soleil direct forecast | Sun or Shade, time slots for today and tomorrow, sun position, local horizon and forecast for each window. |
+| Direct sunlight today | Total estimated duration today. |
+| Direct sunlight tomorrow | Total estimated duration tomorrow. |
 
-Pour ajouter la [carte Lovelace](../soleil_direct/carte-lovelace.yaml), colle son YAML dans une carte **Manuelle** et remplace `sensor.ensoleillement_calcul` par l’identifiant de l’entité **Soleil direct - Prévisions**.
+To add the [dashboard card](../soleil_direct/carte-lovelace.yaml) (its texts are in French), paste its YAML in a **Manual** card and replace `sensor.ensoleillement_calcul` with the ID of the **Soleil direct forecast** entity.
 
-## 4. Migrer depuis l’add-on ou le package YAML
+## 4. Migrate from the add-on or the YAML package
 
-Le package YAML crée déjà `sensor.soleil_direct_aujourd_hui` et `sensor.soleil_direct_demain`. Si l’intégration est ajoutée pendant que le package est chargé, ses capteurs de durée reçoivent `sensor.soleil_direct_aujourd_hui_2` et `sensor.soleil_direct_demain_2`, et gardent ces identifiants après le retrait du package.
+The YAML package already creates `sensor.soleil_direct_aujourd_hui` and `sensor.soleil_direct_demain`. If Home Assistant is in French and you add the integration while the package is loaded, its duration sensors get `sensor.soleil_direct_aujourd_hui_2` and `sensor.soleil_direct_demain_2`, and keep these IDs after you remove the package. In other languages, the IDs come from the translated names.
 
-Pour conserver les identifiants sans suffixe :
+To migrate cleanly:
 
-1. Relève les références à `sensor.ensoleillement_calcul`, `binary_sensor.soleil_direct_maison` et aux deux capteurs de durée dans les tableaux de bord et les automatisations.
-2. Retire le package YAML `ensoleillement.yaml` et redémarre Home Assistant. Le profil et le fichier de fenêtres demeurent dans le dossier `ensoleillement`.
-3. Dans **Paramètres → Appareils et services → Entités**, supprime les anciennes entités restées marquées comme indisponibles.
-4. Ajoute l’intégration, puis remplace `sensor.ensoleillement_calcul` par `sensor.soleil_direct_previsions` et `binary_sensor.soleil_direct_maison` par `binary_sensor.soleil_direct`.
+1. Note where your dashboards and automations use `sensor.ensoleillement_calcul`, `binary_sensor.soleil_direct_maison` and the two duration sensors.
+2. Remove the `ensoleillement.yaml` YAML package and restart Home Assistant. The profile and the windows file stay in the `ensoleillement` folder.
+3. In **Settings → Devices & services → Entities**, delete the old entities that are still listed as unavailable.
+4. Add the integration, then replace the old IDs with those of the new entities, shown in their settings.
 
-Si l’intégration est déjà installée avec des identifiants suffixés, retire le package, supprime les anciennes entités, puis renomme l’identifiant des nouvelles depuis leurs paramètres d’entité.
+If the integration is already installed with suffixed IDs, remove the package, delete the old entities, then rename the new ones in their entity settings.
 
-L’azimut, l’élévation et l’horizon du capteur **Soleil direct - Prévisions** changent chaque minute. Ils restent visibles dans son état actuel, mais l’historique ne les enregistre pas.
+The azimuth, elevation and horizon of the **Soleil direct forecast** sensor change every minute. They are visible in its current state, but the history does not record them.
