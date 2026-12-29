@@ -25,7 +25,7 @@ Copie ensuite `profil-soleil-direct/profil.json` dans le dossier `ensoleillement
 
 ## 2. Installer et configurer
 
-1. Dans **Paramètres → Marketplace**, ouvre [Soleil direct comme dépôt personnalisé](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration) si le dépôt est disponible. Pour une installation manuelle, copie le dossier `custom_components/soleil_direct` dans le dossier `custom_components` de ta configuration Home Assistant.
+1. Dans **Paramètres → Marketplace**, cherche **Soleil direct** et choisis **Télécharger**. Tu peux aussi [l’ouvrir directement](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration). Pour une installation manuelle, copie le dossier `custom_components/soleil_direct` dans le dossier `custom_components` de ta configuration Home Assistant.
 2. Redémarre Home Assistant.
 3. Dans **Paramètres → Appareils et services → Ajouter une intégration**, sélectionne **Soleil direct** et valide. Le formulaire vérifie le profil et le fichier facultatif des fenêtres.
 
