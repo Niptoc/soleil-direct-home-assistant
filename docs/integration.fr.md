@@ -23,6 +23,8 @@ docker run --rm --user "$(id -u):$(id -g)" \
 
 Copie ensuite `profil-soleil-direct/profil.json` dans le dossier `ensoleillement` de ta configuration Home Assistant. Le dossier `tiles` sert de cache sur la machine qui génère le profil. L’intégration lit le profil local, et le calcul courant fonctionne hors ligne.
 
+Pour suivre plusieurs ouvertures avec des obstacles proches, suis l’[exemple complet](exemple.fr.md).
+
 ## 2. Installer et configurer
 
 1. Dans **Paramètres → Marketplace**, cherche **Soleil direct** et choisis **Télécharger**. Tu peux aussi [l’ouvrir directement](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration). Pour une installation manuelle, copie le dossier `custom_components/soleil_direct` dans le dossier `custom_components` de ta configuration Home Assistant.
@@ -39,6 +41,14 @@ Copie ensuite `profil-soleil-direct/profil.json` dans le dossier `ensoleillement
 | Soleil direct demain | Durée totale estimée demain. |
 
 Pour ajouter la [carte Lovelace](../soleil_direct/carte-lovelace.yaml), colle son YAML dans une carte **Manuelle** et remplace `sensor.ensoleillement_calcul` par l’identifiant de l’entité **Soleil direct - Prévisions**.
+
+### Écart de quelques minutes
+
+En montagne, le soleil descend lentement derrière une crête : une petite erreur d’angle décale l’horaire de plusieurs minutes. Vérifie dans cet ordre :
+
+1. **La version** : avant la 0.3.2, le calcul suivait le centre du soleil et non son bord supérieur. Le soleil direct commençait trop tard et finissait trop tôt, en général de 1 à 4 minutes.
+2. **L’altitude du sol** : lis-la sur une carte topographique à l’emplacement exact de la maison. Une altitude trop haute de 10 m abaisse une crête située à 1 km d’environ 0,6° et retarde le coucher de quelques minutes. Corrige-la, puis recrée `profil.json`.
+3. **Les arbres sur la crête** : le modèle d’altitude, d’une résolution de 30 m, les sous-estime souvent. Le soleil peut alors disparaître avant l’heure annoncée.
 
 ## 4. Migrer depuis l’add-on ou le package YAML
 
