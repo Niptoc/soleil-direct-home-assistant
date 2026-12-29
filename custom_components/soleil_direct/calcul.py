@@ -8,6 +8,9 @@ from zoneinfo import ZoneInfo
 
 MINUTE = timedelta(minutes=1)
 UTC = timezone.utc
+# Rayon apparent du Soleil en degrés. Il éclaire tant que son bord supérieur dépasse :
+# c’est aussi la convention des heures de lever et de coucher.
+RAYON_SOLEIL = 0.267
 
 
 def position_solaire(instant, latitude, longitude):
@@ -68,16 +71,17 @@ def angle_horizon(azimut, profil):
 def statuts(instant, profil, fenetres):
     azimut, elevation = position_solaire(instant, profil["latitude"], profil["longitude"])
     horizon = angle_horizon(azimut, profil["angles_deg"])
-    soleil_direct = elevation > horizon
+    bord_haut, bord_bas = elevation + RAYON_SOLEIL, elevation - RAYON_SOLEIL
+    soleil_direct = bord_haut > horizon
     expositions = [soleil_direct]
     for fenetre in fenetres:
         ecart = (azimut - fenetre["azimut_deg"] + 180) % 360 - 180
         # Une fenêtre placée par l’application a son propre horizon : relief vu
         # depuis sa position et sa hauteur, et obstacles proches déclarés.
         horizon_fenetre = fenetre.get("horizon_deg")
-        visible = elevation > angle_horizon(azimut, horizon_fenetre) if horizon_fenetre else soleil_direct
+        visible = bord_haut > angle_horizon(azimut, horizon_fenetre) if horizon_fenetre else soleil_direct
         expositions.append(visible and abs(ecart) < fenetre["demi_angle_deg"]
-                           and fenetre["elevation_min_deg"] < elevation < fenetre["elevation_max_deg"])
+                           and fenetre["elevation_min_deg"] < bord_haut and bord_bas < fenetre["elevation_max_deg"])
     return expositions, azimut, elevation, horizon
 
 

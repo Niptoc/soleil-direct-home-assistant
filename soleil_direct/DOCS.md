@@ -6,7 +6,7 @@ Soleil direct indique si le soleil éclaire directement la maison, et chacune de
 
 Le soleil éclaire directement un point quand il se trouve plus haut que tout ce qui l’entoure dans sa direction. Soleil direct compare donc deux angles :
 
-- **La position du soleil** : sa direction (azimut) et sa hauteur au-dessus de l’horizon (élévation), calculées pour chaque minute avec les équations de la NOAA.
+- **La position du soleil** : sa direction (azimut) et la hauteur de son bord supérieur au-dessus de l’horizon (élévation), calculées pour chaque minute avec les équations de la NOAA.
 - **L’horizon local** : pour chaque direction autour de la maison, la hauteur sous laquelle on voit les crêtes, les collines, les bois et les bâtiments. Cet horizon est mesuré une fois pour toutes à partir d’un modèle d’altitude.
 
 Si l’élévation du soleil dépasse l’horizon dans sa direction, le soleil est visible.
@@ -129,6 +129,8 @@ Au-delà de 60 m, le modèle d’altitude intègre déjà, grossièrement, les b
 
 ### Exemple : trois fenêtres et deux obstacles
 
+Pour un exemple plus complet, avec un plan tourné, cinq ouvertures et quatre obstacles, voir l’[exemple complet](https://github.com/Niptoc/soleil-direct-home-assistant/blob/main/docs/exemple.fr.md).
+
 La maison est alignée sur le nord. Une haie de 3 m longe le jardin au sud, et une maison voisine de 7 m se trouve à l’est.
 
 | Fenêtre | Position et hauteur | Orientation et débord |
@@ -171,13 +173,13 @@ obstacles:
     hauteur_m: 7
 ```
 
-Résultat simulé pour Paris, sur un relief de test presque plat :
+Résultat simulé pour Paris, sur un terrain parfaitement plat :
 
 | Fenêtre | 21 juin | 21 décembre |
 | --- | --- | --- |
-| Baie du salon | 09:22–11:58, 15:48–18:24 | 08:44–08:56, 09:38–16:00, 16:43–16:55 |
-| Chambre | 06:04–11:22 | 08:43–14:13 |
-| Bureau | 14:23–21:42 | 13:56–16:55 |
+| Baie du salon | 09:22–12:00, 15:46–18:24 | 08:43–08:56, 09:35–16:03, 16:43–16:56 |
+| Chambre | 05:48–11:24 | 08:43–14:13 |
+| Bureau | 14:23–21:57 | 13:56–16:56 |
 
 - **Baie du salon** : en été, le balcon la prive du soleil haut du milieu de journée. En hiver, la haie, à 12 m et 1,80 m plus haute que le milieu de la vitre, cache le soleil tant qu’il reste sous 8,5° dans sa direction. Le soleil revient brièvement au lever et au coucher, quand il passe au-delà des extrémités de la haie.
 - **Chambre** : à 4,50 m, elle voit la maison voisine sous un angle de 11° et reçoit le soleil d’hiver dès qu’il la dépasse. Au rez-de-chaussée, au même endroit, elle le recevrait plus tard.
@@ -234,6 +236,7 @@ L’intégration Soleil direct, disponible dans le même dépôt, lit les mêmes
 
 - **L’application s’arrête sur une erreur** : le message dans **Journaux** indique la cause. Par exemple : nom de fenêtre en double, fenêtre à l’intérieur d’un obstacle, élévation minimale supérieure à la maximale, ou package existant modifié à la main. Les fichiers déjà installés restent inchangés.
 - **Altitude incohérente** : si l’altitude de Home Assistant s’écarte de plus de 80 m de celle du modèle, vérifie la position du domicile et renseigne `altitude_sol_m`.
+- **Horaires décalés de quelques minutes** : vérifie d’abord l’altitude du sol. Voir [Écart de quelques minutes](https://github.com/Niptoc/soleil-direct-home-assistant/blob/main/docs/integration.fr.md#écart-de-quelques-minutes).
 - **Capteur à l’état `erreur`** : son attribut `erreur` décrit le problème, souvent un `fenetres.json` invalide. La carte affiche alors « Calcul indisponible ».
 - **Capteurs absents** : vérifie que Home Assistant a été redémarré après la première installation et que le package est chargé. Si un identifiant existant empêche Home Assistant de créer `sensor.ensoleillement_calcul`, corrige les références dans le package et dans la carte.
 

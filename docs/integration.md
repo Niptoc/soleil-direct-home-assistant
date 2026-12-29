@@ -23,6 +23,8 @@ docker run --rm --user "$(id -u):$(id -g)" \
 
 Then copy `profil-soleil-direct/profil.json` to the `ensoleillement` folder of your Home Assistant configuration. The `tiles` folder is a cache on the computer that generates the profile. The integration reads the local profile, and the regular calculation works offline.
 
+To follow several openings with nearby obstacles, see the [complete example](example.md).
+
 ## 2. Install and set up
 
 1. In **Settings → Marketplace**, search for **Soleil direct** and select **Download**. You can also [open it directly](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=soleil-direct-home-assistant&category=integration). To install it manually, copy the `custom_components/soleil_direct` folder to the `custom_components` folder of your Home Assistant configuration.
@@ -41,6 +43,14 @@ Entity names follow the language of Home Assistant.
 | Direct sunlight tomorrow | Total estimated duration tomorrow. |
 
 To add the [dashboard card](../soleil_direct/carte-lovelace.yaml) (its texts are in French), paste its YAML in a **Manual** card and replace `sensor.ensoleillement_calcul` with the ID of the **Soleil direct forecast** entity.
+
+### A gap of a few minutes
+
+In the mountains, the sun goes down slowly behind a ridge: a small angle error shifts the time by several minutes. Check in this order:
+
+1. **The version**: before 0.3.2, the calculation followed the center of the sun instead of its upper edge. Direct sun started too late and ended too early, usually by 1 to 4 minutes.
+2. **The ground elevation**: read it on a topographic map at the exact position of the house. An elevation 10 m too high lowers a ridge 1 km away by about 0.6° and delays the sunset by a few minutes. Correct it, then create `profil.json` again.
+3. **Trees on the ridge**: the elevation model has a resolution of 30 m and often underestimates them. The sun can then disappear before the forecast time.
 
 ## 4. Migrate from the add-on or the YAML package
 

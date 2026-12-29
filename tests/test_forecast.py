@@ -48,6 +48,19 @@ class ForecastTest(unittest.TestCase):
                 actual = integration.previsions(instant, timezone.utc, profile, windows)
                 self.assertEqual(expected, actual)
 
+    def test_sun_shines_until_its_upper_edge_sets(self):
+        # Paris on 21 December with a flat horizon: 08:41 to 16:56 local time
+        # according to the usual definition of sunrise and sunset. With the
+        # center of the sun, the day would start at 08:44.
+        profile = {"latitude": 48.85, "longitude": 2.35, "angles_deg": [0] * 36}
+        paris = timezone(timedelta(hours=1))
+        instant = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+        for calculator in (legacy, integration):
+            slot, = calculator.previsions(instant, paris, profile, [])["aujourdhui"]["creneaux"]
+            for key, expected in (("debut", "08:41"), ("fin", "16:56")):
+                gap = datetime.fromisoformat(slot[key]) - datetime.fromisoformat(f"2026-12-21T{expected}:00+01:00")
+                self.assertLessEqual(abs(gap), timedelta(minutes=2), slot)
+
     def test_uses_local_day_and_handles_daylight_saving(self):
         try:
             zone = ZoneInfo("Europe/Paris")
