@@ -51,6 +51,11 @@ def telecharger_copernicus(latitude, longitude, distance, cache):
                     with urlopen(f"{COPERNICUS}/{tuile}/{tuile}.tif", timeout=90) as reponse:
                         with temporaire.open("wb") as sortie:
                             shutil.copyfileobj(reponse, sortie)
+                        attendu = reponse.headers.get("Content-Length")
+                    # Une connexion coupée ne lève pas d’erreur : sans ce contrôle,
+                    # la tuile incomplète resterait dans le cache.
+                    if attendu is not None and temporaire.stat().st_size != int(attendu):
+                        raise OSError(f"Téléchargement incomplet de {tuile}. Relancer le calcul.")
                     temporaire.replace(fichier)
             except HTTPError as erreur:
                 if erreur.code not in (403, 404):

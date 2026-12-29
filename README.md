@@ -19,13 +19,13 @@ In **Settings → Apps**, open the app store and add this repository from **⋮ 
 Download the repository from **Code → Download ZIP** and extract it. Build the image from the extracted folder. As the source, use the folder that your Home Assistant container mounts on `/config`.
 
 ```bash
-docker build -t soleil-direct:0.2.0 ./soleil_direct
+docker build -t soleil-direct:0.2.1 ./soleil_direct
 HA_CONFIG_DIR=/path/to/your/home-assistant/configuration
 mkdir -p soleil-direct-data
 docker run --rm \
   --mount "type=bind,source=${HA_CONFIG_DIR},target=/homeassistant" \
   --mount "type=bind,source=$(pwd)/soleil-direct-data,target=/data" \
-  soleil-direct:0.2.0
+  soleil-direct:0.2.1
 ```
 
 The `soleil-direct-data` folder keeps the elevation tiles between runs. To declare windows and obstacles, put an `options.json` file in it with the settings of the app's **Configuration** tab written as JSON, for example `{"fenetres": [{"nom": "Living room", "azimut_deg": 180, "y_m": -4, "hauteur_m": 1.2}], "obstacles": []}`, then run the `docker run` command again.

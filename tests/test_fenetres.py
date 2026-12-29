@@ -1,6 +1,9 @@
 """Horizon propre à chaque fenêtre : relief décalé, obstacles et cache du capteur."""
 
+from contextlib import redirect_stderr
 from datetime import datetime, timezone
+from email.message import Message
+import io
 import json
 import math
 from pathlib import Path
@@ -8,6 +11,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "soleil_direct"))
@@ -47,6 +51,30 @@ class ReliefDecaleTest(unittest.TestCase):
         avant = profil_relief.calculer_horizon(self.grille, self.largeur, 10, 600, 60, 2)
         apres = profil_relief.calculer_horizon(self.grille, self.largeur, 10, 600, 60, 2, 0.0, 0.0)
         self.assertEqual(avant, apres)
+
+
+class TelechargementTest(unittest.TestCase):
+    def telecharger(self, cache, contenu, taille):
+        reponse = io.BytesIO(contenu)
+        reponse.headers = Message()
+        if taille is not None:
+            reponse.headers["Content-Length"] = str(taille)
+        with (patch.object(profil_relief, "urlopen", return_value=reponse),
+              patch.object(profil_relief, "tuiles_copernicus", return_value=["tuile"]),
+              redirect_stderr(io.StringIO())):
+            return profil_relief.telecharger_copernicus(48.85, 2.35, 1000, cache)
+
+    def test_une_tuile_incomplete_n_est_pas_gardee(self):
+        with TemporaryDirectory() as dossier:
+            cache = Path(dossier)
+            with self.assertRaisesRegex(OSError, "incomplet"):
+                self.telecharger(cache, b"abc", 10)
+            self.assertEqual(list(cache.iterdir()), [])
+            self.assertEqual(self.telecharger(cache, b"abc", 3), [cache / "tuile.tif"])
+
+    def test_sans_taille_annoncee(self):
+        with TemporaryDirectory() as dossier:
+            self.assertEqual(len(self.telecharger(Path(dossier), b"abc", None)), 1)
 
 
 class ObstaclesTest(unittest.TestCase):
