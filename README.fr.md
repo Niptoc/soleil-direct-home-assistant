@@ -19,13 +19,13 @@ Dans **Paramètres → Applications**, ouvre le magasin d’applications et ajou
 Télécharge le ZIP du dépôt depuis **Code → Download ZIP**, puis extrais-le. Depuis le dossier extrait, construis l’image. Utilise comme source le dossier que ton conteneur Home Assistant monte sur `/config`.
 
 ```bash
-docker build -t soleil-direct:0.2.0 ./soleil_direct
+docker build -t soleil-direct:0.2.1 ./soleil_direct
 HA_CONFIG_DIR=/chemin/vers/la/configuration/home-assistant
 mkdir -p soleil-direct-data
 docker run --rm \
   --mount "type=bind,source=${HA_CONFIG_DIR},target=/homeassistant" \
   --mount "type=bind,source=$(pwd)/soleil-direct-data,target=/data" \
-  soleil-direct:0.2.0
+  soleil-direct:0.2.1
 ```
 
 Le dossier `soleil-direct-data` conserve les tuiles d’altitude entre deux lancements. Pour déclarer des fenêtres et des obstacles, place-y un fichier `options.json` qui reprend en JSON les réglages de l’onglet **Configuration** de l’application, par exemple `{"fenetres": [{"nom": "Salon", "azimut_deg": 180, "y_m": -4, "hauteur_m": 1.2}], "obstacles": []}`, puis relance la commande `docker run`.

@@ -3,8 +3,6 @@
 import logging
 from pathlib import Path
 
-import voluptuous as vol
-
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 
 from .const import DOMAIN, PROFILE_DIRECTORY
@@ -35,6 +33,4 @@ class SoleilDirectConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 return self.async_create_entry(title="Soleil direct", data={})
 
-        return self.async_show_form(
-            step_id="user", data_schema=vol.Schema({}), errors=errors
-        )
+        return self.async_show_form(step_id="user", errors=errors)
